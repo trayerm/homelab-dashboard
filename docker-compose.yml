@@ -1,0 +1,33 @@
+version: "3.8"
+
+services:
+  homelab-monitor:
+    build: ./monitor
+    container_name: homelab-monitor
+    volumes:
+      - /proc/meminfo:/host_proc/meminfo:ro
+      - /proc/uptime:/host_proc/uptime:ro
+      - /proc/loadavg:/host_proc/loadavg:ro
+      - /proc/mounts:/host_proc/mounts:ro
+      - /:/host_root:ro
+      - monitor-data:/data
+    pid: "host"
+    network_mode: "host"
+    restart: unless-stopped
+    environment:
+      - PORT=7888
+      # ── Synology NAS (optional — remove or leave blank to disable) ──
+      - NAS_IP=
+      - NAS_COMMUNITY=public
+
+  homelab-dashboard:
+    image: nginx:alpine
+    container_name: homelab-dashboard
+    volumes:
+      - ./dashboard:/usr/share/nginx/html:ro
+    ports:
+      - "7890:80"
+    restart: unless-stopped
+
+volumes:
+  monitor-data:
